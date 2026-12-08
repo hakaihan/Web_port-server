@@ -83,7 +83,7 @@ svg{flex:none}
   transform:scaleY(0);transition:transform .35s cubic-bezier(.2,.75,.2,1);
 }
 .mk-label{
-  justify-self:start;font-family:var(--f-pre);font-size:24pt;font-weight:700;letter-spacing:-.045em;line-height:1.18;white-space:nowrap;
+  justify-self:start;font-family:var(--f-pre);font-size:var(--toc-size,24pt);font-weight:700;letter-spacing:-.045em;line-height:1.18;white-space:nowrap;
   background:linear-gradient(var(--gold),var(--gold)) no-repeat 0 100% / 0 2px;padding-bottom:4px;
   transition:background-size .4s cubic-bezier(.2,.75,.2,1);
   text-shadow:0 1px 2px rgba(40,20,8,.18);
@@ -241,7 +241,7 @@ main{position:relative;margin-left:var(--cover-w);min-height:100vh}
 .wish-v{font-size:16px;color:var(--ink)}
 .wish-v .en{margin-left:8px;font-size:13.5px}
 .info-logline{margin:0 0 clamp(28px,5vh,48px);display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-.info-logline p{margin:0;font-family:var(--f-serif);font-size:clamp(22px,1.9vw,28px);font-weight:500;line-height:1.5;color:var(--ink);letter-spacing:-.03em}
+.info-logline p{margin:0;font-family:var(--f-serif);font-size:var(--logline-size,clamp(30px,2.7vw,40px));font-weight:500;line-height:1.5;color:var(--ink);letter-spacing:-.03em}
 .info-logline .q{color:var(--dim);margin:0 .12em}
 
 /* ---------- 자기소개서 ---------- */
@@ -348,6 +348,11 @@ body.is-admin .adm-block{display:flex!important}
 .modal h2{margin:0 0 6px;font-family:var(--f-serif);font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
 .modal .desc{margin:0 0 22px;color:var(--muted);font-size:14px}
 .field{margin-bottom:18px}
+#app .page{zoom:var(--page-zoom,1)}
+.typo-range{display:flex;align-items:center;gap:12px}
+.typo-range input{flex:1;accent-color:var(--accent)}
+.typo-range output{min-width:58px;text-align:right;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.typo-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .field > label,.field > .lbl{display:block;font-size:13.5px;font-weight:500;color:var(--ink);margin-bottom:7px}
 .field .hint{font-size:12.5px;color:var(--dim);margin-top:6px}
 .input,.textarea,.select{width:100%;border:1px solid var(--line-2);border-radius:6px;background:#fffdf9;color:var(--ink);padding:10px 13px;font-size:14.5px;transition:border-color .2s,box-shadow .2s}
@@ -1039,7 +1044,7 @@ function renderCover(){
   $('#coverProfile').innerHTML = `
     <div class="cv-tools">
       <button class="admin-btn" type="button" data-action="admin"><span class="live"></span>${I.key}<span>${admin ? '관리자 메뉴' : '관리자'}</span></button>
-      <span class="adm" style="margin-left:auto">${chip('edit-logline', I.edit + '로그라인 수정')}</span>
+      <span class="adm" style="margin-left:auto">${chip('edit-typo', I.edit + '글꼴 · 글자 크기')}</span>
     </div>`;
 }
 
@@ -1223,6 +1228,90 @@ function pageTurn(y){
   setTimeout(done, 1500);
   return true;
 }
+/* ---------- 글꼴 · 글자 크기 ---------- */
+const FONTS = [
+  { name: 'Pretendard', label: 'Pretendard (기본)' },
+  { name: 'Noto Sans KR', w: '400;500;700', label: '본고딕 (Noto Sans KR)' },
+  { name: 'IBM Plex Sans KR', w: '400;500;700', label: 'IBM Plex Sans KR' },
+  { name: 'Gothic A1', w: '400;500;700', label: 'Gothic A1' },
+  { name: 'Nanum Gothic', w: '400;700;800', label: '나눔고딕' },
+  { name: 'Gowun Dodum', w: '400', label: '고운돋움' },
+  { name: 'Noto Serif KR', w: '400;500;700', label: '본명조 (Noto Serif KR)' },
+  { name: 'Nanum Myeongjo', w: '400;700;800', label: '나눔명조' },
+  { name: 'Gowun Batang', w: '400;700', label: '고운바탕' },
+  { name: 'Hahmlet', w: '400;500;700', label: '함렛' },
+  { name: 'Do Hyeon', w: '400', label: '도현 (제목용)' },
+  { name: 'Jua', w: '400', label: '주아 (제목용)' }
+];
+const TYPO_DEFAULT = { head: 'Pretendard', body: 'Pretendard', scale: 100, logline: 36, toc: 24 };
+const FALLBACK = ",-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+function loadFont(name){
+  const f = FONTS.find(x => x.name === name);
+  if (!f || !f.w) return;
+  const id = 'gf-' + name.replace(/\s/g, '');
+  if (document.getElementById(id)) return;
+  const l = document.createElement('link');
+  l.id = id; l.rel = 'stylesheet';
+  l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@${f.w}&display=swap`;
+  document.head.appendChild(l);
+}
+function applyTypo(t){
+  t = Object.assign({}, TYPO_DEFAULT, t || {});
+  loadFont(t.head); loadFont(t.body);
+  const st = document.documentElement.style;
+  st.setProperty('--f-serif', `'${t.head}'${FALLBACK}`);
+  st.setProperty('--f-sans', `'${t.body}'${FALLBACK}`);
+  st.setProperty('--f-pre', `'${t.head}'${FALLBACK}`);
+  st.setProperty('--page-zoom', String((Number(t.scale) || 100) / 100));
+  st.setProperty('--logline-size', `${Number(t.logline) || TYPO_DEFAULT.logline}px`);
+  st.setProperty('--toc-size', `${Number(t.toc) || TYPO_DEFAULT.toc}pt`);
+}
+function typoForm(){
+  const before = clone(D.site.typo || {});
+  const t = Object.assign({}, TYPO_DEFAULT, before);
+  const opts = v => FONTS.map(f => `<option value="${esc(f.name)}" ${f.name === v ? 'selected' : ''}>${esc(f.label)}</option>`).join('');
+  const range = (k, label, min, max, step, unit) => `<div class="field"><label>${label}</label>
+    <div class="typo-range"><input type="range" data-t="${k}" min="${min}" max="${max}" step="${step}" value="${t[k]}"><output data-o="${k}">${t[k]}${unit}</output></div></div>`;
+  const m = openModal(`
+    <h2>글꼴 · 글자 크기</h2>
+    <p class="desc">바꾸는 즉시 화면에 미리 보여요. 저장하면 방문자에게도 똑같이 보여요.</p>
+    <form novalidate>
+      <div class="typo-grid">
+        <div class="field"><label>제목 · 목차 · 로그라인 글꼴</label><select class="select" data-t="head">${opts(t.head)}</select></div>
+        <div class="field"><label>본문 글꼴</label><select class="select" data-t="body">${opts(t.body)}</select></div>
+      </div>
+      ${range('scale', '페이지 전체 크기 (오른쪽 내용)', 80, 130, 5, '%')}
+      ${range('logline', '인적사항 로그라인 크기', 20, 64, 1, 'px')}
+      ${range('toc', '왼쪽 목차 메뉴 글자 크기', 14, 36, 1, 'pt')}
+      <div class="modal-actions">
+        <button type="button" class="btn sm" data-reset style="margin-right:auto">기본값으로</button>
+        <button type="button" class="btn sm" data-close>취소</button>
+        <button type="submit" class="btn sm primary">저장</button>
+      </div>
+    </form>`);
+  modalCleanup = () => applyTypo(before);
+  const sync = () => {
+    $$('[data-t]', m).forEach(el => { el.value = t[el.dataset.t]; });
+    $$('[data-o]', m).forEach(o => { const k = o.dataset.o; o.textContent = t[k] + (k === 'scale' ? '%' : k === 'toc' ? 'pt' : 'px'); });
+    applyTypo(t);
+  };
+  m.addEventListener('input', e => {
+    const k = e.target.dataset && e.target.dataset.t; if (!k) return;
+    t[k] = e.target.type === 'range' ? Number(e.target.value) : e.target.value;
+    sync();
+  });
+  m.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.t; if (k && e.target.tagName === 'SELECT'){ t[k] = e.target.value; sync(); } });
+  $('[data-reset]', m).onclick = () => { Object.assign(t, TYPO_DEFAULT); sync(); };
+  $('[data-close]', m).onclick = closeModal;
+  $('form', m).addEventListener('submit', async e => {
+    e.preventDefault();
+    modalCleanup = null;
+    D.site.typo = clone(t);
+    closeModal();
+    await save('글꼴과 글자 크기를 저장했어요');
+  });
+}
+
 function render(){
   const route = currentRoute();
   $$('.mark').forEach(a => {
@@ -1233,6 +1322,7 @@ function render(){
   const brand = D.site.brand || '기획자';
   document.title = `${ROUTES[route].title} | ${brand}`;
   document.body.classList.toggle('is-admin', !!admin);
+  applyTypo(D.site.typo);
   renderCover();
   const changed = lastRoute !== route;
   const y = window.scrollY;
@@ -1261,7 +1351,9 @@ function openModal(html, { size = '', onMount } = {}){
   const first = $('input,textarea,select', m); first && first.focus();
   return m;
 }
+let modalCleanup = null;
 function closeModal(){
+  if (modalCleanup){ const f = modalCleanup; modalCleanup = null; f(); }
   $$('.modal-backdrop').forEach(b => b.remove());
   document.body.style.overflow = '';
 }
@@ -1620,6 +1712,7 @@ const ACTIONS = {
     confirmBox(`'${esc(g.title)}'을(를) 삭제할까요?`, async () => { D.games = D.games.filter(x => x !== g); await save('게임을 삭제했어요'); });
   },
   async 'move-game'(el){ if (move(D.games, el.dataset.id, Number(el.dataset.dir))) await save('순서를 바꿨어요'); },
+  'edit-typo'(){ typoForm(); },
   'edit-logline'(){
     openForm({
       title: '로그라인 수정',
