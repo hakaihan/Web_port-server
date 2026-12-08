@@ -134,20 +134,17 @@ main{position:relative;margin-left:var(--cover-w);min-height:100vh}
 .gutter{position:fixed;top:0;bottom:0;left:var(--cover-w);width:56px;z-index:5;pointer-events:none;background:linear-gradient(90deg,rgba(70,42,20,.16),rgba(70,42,20,.05) 40%,transparent)}
 .page{padding:clamp(56px,10vh,108px) clamp(56px,6.5vw,128px) 140px;max-width:1360px;animation:pageIn .55s ease both}
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-/* 책장 넘김: 이전 페이지 사본이 책등(왼쪽)을 축으로 넘어가며 새 페이지가 드러남 */
-.turn-wrap{position:fixed;top:0;bottom:0;left:var(--cover-w);right:0;z-index:25;pointer-events:none;perspective:4200px;perspective-origin:0 50%}
-.turn{position:absolute;inset:0;overflow:hidden;background:var(--paper);transform-origin:left center;backface-visibility:hidden;will-change:transform;
-  box-shadow:0 0 0 rgba(60,35,15,0);animation:turnLeaf .8s cubic-bezier(.5,.05,.3,1) forwards}
-.turn::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(60,35,15,.10),rgba(60,35,15,0) 30%,rgba(255,252,245,.45) 78%,rgba(60,35,15,.22));
-  animation:turnShade .8s ease forwards}
-.turn .page{animation:none}
-@keyframes turnLeaf{
-  0%{transform:rotateY(0);box-shadow:0 0 0 rgba(60,35,15,0)}
-  35%{box-shadow:-10px 0 50px rgba(60,35,15,.28)}
-  100%{transform:rotateY(-90deg);box-shadow:-10px 0 50px rgba(60,35,15,.1)}
-}
-@keyframes turnShade{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+/* 책장 넘김: 이전 페이지 사본을 세로 띠로 나눠 이어 붙이고, 띠마다 각도를 달리해 종이가 휘어진 채 넘어가게 함 */
+.turn-wrap{position:fixed;top:0;bottom:0;left:var(--cover-w);right:0;z-index:25;pointer-events:none;perspective-origin:0 50%;transform-style:preserve-3d}
+.turn-shade{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(60,35,15,.22),rgba(60,35,15,.06) 35%,rgba(60,35,15,0) 70%)}
+.turn-leaf{position:absolute;inset:0;transform-style:preserve-3d}
+.turn-strip{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;transform-style:preserve-3d}
+.turn-strip .turn-strip{left:100%}
+.turn-face,.turn-back{position:absolute;top:0;bottom:0;left:-.5px;right:-1.5px;overflow:hidden;background:var(--paper);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.turn-back{transform:rotateY(180deg);background:#f2ebdf}
+.turn-art{position:absolute;top:0;bottom:0}
+.turn-lit{position:absolute;inset:0;pointer-events:none}
+.turn-wrap .page{animation:none}
 .rv{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
@@ -408,45 +405,6 @@ body.is-admin .adm-block{display:flex!important}
 .toast{position:fixed;left:calc(var(--cover-w) + (100vw - var(--cover-w)) / 2);top:28px;transform:translateX(-50%) translateY(-8px);background:var(--ink);color:var(--paper);font-size:14px;padding:10px 18px;border-radius:6px;box-shadow:0 14px 40px rgba(60,40,20,.3);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:200;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ---------- 첫 접속: 책 펼치기 (종이가 휘어지며 넘어가는 효과) ---------- */
-.bi{position:fixed;inset:0;z-index:300;cursor:pointer;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 46%,#4a3424 0%,#2a1c12 58%,#170e08 100%);transition:opacity .7s ease}
-.bi.out{opacity:0;pointer-events:none}
-.bi-book{position:absolute;left:50%;top:50%;width:calc(var(--bw) * 2);height:var(--bh);margin:calc(var(--bh) / -2) 0 0 calc(var(--bw) * -1);
-  transform-style:preserve-3d;transition:scale .9s cubic-bezier(.5,0,.2,1)}
-.bi.zoom .bi-book{scale:1.18}
-.bi-floor{position:absolute;left:50%;right:0;top:0;bottom:0;border-radius:2px 4px 4px 2px;background:#f6f0e4 var(--noise);background-size:220px;background-blend-mode:multiply;
-  box-shadow:1px 1px 0 #e7dece,2px 2px 0 #d6cab4,3px 3px 0 #ebe3d4,4px 4px 0 #cdbfa7,5px 5px 0 #e6dccb,6px 6px 0 #c6b79d,10px 18px 40px rgba(0,0,0,.45)}
-.bi-left{position:absolute;left:0;width:50%;top:0;bottom:0;border-radius:4px 2px 2px 4px;opacity:0;
-  box-shadow:-1px 1px 0 #6e4a2f,-2px 2px 0 #5c3d26,-3px 3px 0 #6e4a2f,-10px 18px 40px rgba(0,0,0,.45)}
-.bi-toc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 14%;gap:6px;color:var(--ink)}
-.bi-toc small{font-size:11px;letter-spacing:.4em;color:var(--muted);margin-bottom:14px}
-.bi-toc div{display:flex;align-items:baseline;gap:10px;font-family:var(--f-serif);font-size:calc(var(--bw) * .055);font-weight:600;letter-spacing:-.03em;padding:6px 0;border-bottom:1px solid var(--line)}
-.bi-toc div i{flex:1}
-.bi-toc div em{font-style:normal;font-size:.7em;color:var(--dim);font-weight:400}
-.bi-shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(40,22,10,.5),rgba(40,22,10,.14) 30%,rgba(40,22,10,0) 70%)}
-.bi-gutter{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(60,35,15,.18),rgba(60,35,15,0) 9%)}
-.bi-stage{position:absolute;left:50%;right:0;top:0;bottom:0;transform-style:preserve-3d}
-.bi-leaf{position:absolute;inset:0;transform-style:preserve-3d}
-.bi-strip{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;transform-style:preserve-3d}
-.bi-strip .bi-strip{left:100%}
-.bi-face,.bi-back{position:absolute;top:0;bottom:0;left:-.5px;right:-1.5px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bi-back{transform:rotateY(180deg)}
-.bi-art{position:absolute;top:0;bottom:0}
-.bi-lit{position:absolute;inset:0;pointer-events:none}
-.bi-paper{background:#faf6ee var(--noise);background-size:220px;background-blend-mode:multiply}
-.bi-paper.b{background-color:#f4eee3}
-.bi-board{background-color:#8a5f3d;background-image:var(--noise);background-size:220px;background-blend-mode:soft-light}
-.bi-board.b{background-color:#7a5236}
-.bi-cover-art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--gold);text-align:center;
-  box-shadow:inset 0 0 0 18px transparent,inset 0 0 0 19px rgba(232,207,156,.55),inset 0 0 0 24px transparent,inset 0 0 0 25px rgba(232,207,156,.28)}
-.bi-cover-art b{font-family:var(--f-serif);font-size:calc(var(--bw) * .1);font-weight:700;letter-spacing:-.04em;line-height:1.15;text-shadow:0 1px 0 rgba(0,0,0,.3),0 -1px 0 rgba(255,240,210,.18)}
-.bi-cover-art span{font-size:12px;letter-spacing:.42em;color:rgba(232,207,156,.75)}
-.bi-cover-art i{display:block;width:48px;height:1px;background:rgba(232,207,156,.6)}
-.bi-title-art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--ink);text-align:center}
-.bi-title-art b{font-family:var(--f-serif);font-size:calc(var(--bw) * .075);font-weight:600;letter-spacing:-.035em}
-.bi-title-art span{font-size:11px;letter-spacing:.38em;color:var(--muted)}
-.bi-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;color:rgba(255,247,234,.4);letter-spacing:.04em}
 
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -1247,21 +1205,67 @@ function currentRoute(){
   return ROUTES[r] ? r : 'info';
 }
 let lastRoute = null;
-/* 지금 보이는 페이지를 한 장의 종이로 복사해 넘기는 효과 */
-function pageTurn(y){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !app.firstElementChild) return false;
+/* 종이 한 장 넘기기: html = 종이 앞면 내용(없으면 빈 종이)
+   바깥 가장자리가 먼저 들리고 책등 쪽은 늦게 따라오며, 가운데가 불룩하게 휘었다 펴짐 */
+function curlTurn(html, y, dur){
   $$('.turn-wrap').forEach(n => n.remove());
   const wrap = document.createElement('div');
   wrap.className = 'turn-wrap'; wrap.setAttribute('aria-hidden', 'true');
-  wrap.innerHTML = `<div class="turn"><div style="transform:translateY(${-y}px)"></div></div>`;
-  const leaf = wrap.firstElementChild;
-  leaf.firstElementChild.innerHTML = app.innerHTML;
-  $$('[id]', leaf).forEach(n => n.removeAttribute('id'));
+  wrap.innerHTML = '<div class="turn-shade"></div><div class="turn-leaf"></div>';
   document.body.appendChild(wrap);
-  const done = () => wrap.remove();
-  leaf.addEventListener('animationend', e => { if (e.target === leaf) done(); });
-  setTimeout(done, 1500);
+  const W = wrap.getBoundingClientRect().width, N = html ? 16 : 24, sw = W / N;
+  wrap.style.perspective = Math.round(W * 2.6) + 'px';
+  let art = null;
+  if (html){
+    art = document.createElement('div');
+    art.style.transform = `translateY(${-y}px)`;
+    art.innerHTML = html;
+    $$('[id]', art).forEach(n => n.removeAttribute('id'));
+  }
+  let parent = $('.turn-leaf', wrap); const strips = [];
+  for (let i = 0; i < N; i++){
+    const st = document.createElement('div');
+    st.className = 'turn-strip'; st.style.width = sw + 'px';
+    st.innerHTML = `<div class="turn-face"><div class="turn-art" style="left:${-i * sw + .5}px;width:${W}px"></div><div class="turn-lit"></div></div><div class="turn-back"><div class="turn-lit"></div></div>`;
+    if (art) st.querySelector('.turn-art').appendChild(art.cloneNode(true));
+    parent.appendChild(st); parent = st;
+    strips.push({ el: st, f: (i + .5) / N, front: st.firstElementChild.lastElementChild, back: st.lastElementChild.lastElementChild });
+  }
+  const shade = $('.turn-shade', wrap);
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const clamp = t => Math.max(0, Math.min(1, t));
+  const dark = (a, back) => { const c = Math.cos(a * Math.PI / 180); return ((back ? .4 : .5) * (1 - Math.max(0, back ? -c : c)) ** 1.5).toFixed(3); };
+  const draw = p => {
+    const spine = -180 * ease(p), edge = -180 * ease(clamp(p * 1.45)), bump = Math.sin(Math.PI * p) * 32;
+    const ang = strips.map(s => Math.min(0, Math.max(-180, spine + (edge - spine) * Math.pow(s.f, 1.5) - bump * 4 * s.f * (1 - s.f))));
+    const joint = i => i <= 0 ? ang[0] : i >= N ? ang[N - 1] : (ang[i - 1] + ang[i]) / 2;
+    let prev = 0;
+    strips.forEach((s, i) => {
+      s.el.style.transform = `rotateY(${(ang[i] - prev).toFixed(3)}deg)`;
+      prev = ang[i];
+      const a0 = joint(i), a1 = joint(i + 1);
+      s.front.style.background = `linear-gradient(90deg,rgba(40,22,8,${dark(a0)}),rgba(40,22,8,${dark(a1)}))`;
+      s.back.style.background = `linear-gradient(270deg,rgba(40,22,8,${dark(a0, 1)}),rgba(40,22,8,${dark(a1, 1)}))`;
+    });
+    shade.style.opacity = String(Math.sin(Math.PI * p));
+  };
+  draw(0);
+  let t0 = 0;
+  const frame = now => {
+    if (!wrap.isConnected) return;
+    if (!t0) t0 = now;
+    const p = clamp((now - t0) / dur);
+    draw(p);
+    if (p < 1) requestAnimationFrame(frame); else wrap.remove();
+  };
+  requestAnimationFrame(frame);
+  setTimeout(() => wrap.remove(), dur + 3000);
   return true;
+}
+/* 다른 메뉴로 갈 때: 지금 보이는 페이지를 한 장의 종이로 복사해 넘김 */
+function pageTurn(y){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !app.firstElementChild) return false;
+  return curlTurn(app.innerHTML, y, 950);
 }
 /* ---------- 글꼴 · 글자 크기 ---------- */
 const FONTS = [
@@ -1361,7 +1365,7 @@ function render(){
   renderCover();
   const changed = lastRoute !== route;
   const y = window.scrollY;
-  const turned = changed && lastRoute && pageTurn(y);
+  const turned = changed && (lastRoute ? pageTurn(y) : !matchMedia('(prefers-reduced-motion: reduce)').matches && curlTurn('', 0, 1500));
   app.innerHTML = PAGES[route]();
   if (!changed || turned) $$('.page', app).forEach(p => p.style.animation = 'none');
   mountSliders();
@@ -1907,118 +1911,8 @@ function normalize(d){
 
 const EMBEDDED = JSON.parse(document.getElementById('portfolio-data').textContent);
 
-/* ---------- 첫 접속: 책 펼치기 ----------
-   화면 가운데 덮인 책이 놓여 있고, 표지 → 속표지 → 면지 순서로 한 장씩 넘어감.
-   한 장을 세로 띠 여러 개로 나눠 이어 붙이고 띠마다 각도를 조금씩 달리해서 종이가 휘어진 채 넘어가게 함
-   (바깥 가장자리가 먼저 들리고, 책등 쪽은 늦게 따라옴). */
-function bookIntro(){
-  const KEY = 'lee-intro-seen';
-  try { if (sessionStorage.getItem(KEY)) return null; } catch (e){}
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  const brand = (EMBEDDED.site && EMBEDDED.site.brand) || '포트폴리오';
-  const bh = Math.min(innerHeight * .72, innerWidth * .5), bw = Math.round(bh * .72);
-  const root = document.createElement('div');
-  root.className = 'bi'; root.setAttribute('aria-hidden', 'true');
-  root.style.setProperty('--bw', bw + 'px'); root.style.setProperty('--bh', Math.round(bh) + 'px');
-  const toc = ['인적사항', '자기소개서', '프로젝트 이력', '게임 경험'].map((t, i) => `<div>${t}<i></i><em>${String(i + 1).padStart(2, '0')}</em></div>`).join('');
-  root.innerHTML = `<div class="bi-book" style="perspective:${bw * 4}px;perspective-origin:50% 40%">
-      <div class="bi-left bi-board b"></div>
-      <div class="bi-floor"><div class="bi-toc"><small>CONTENTS</small>${toc}</div><div class="bi-gutter"></div><div class="bi-shade"></div></div>
-      <div class="bi-stage"></div>
-    </div><div class="bi-hint">클릭하면 건너뛰어요</div>`;
-  document.body.appendChild(root);
-  const book = $('.bi-book', root), stage = $('.bi-stage', root), shade = $('.bi-shade', root), left = $('.bi-left', root);
-  const N = 28, sw = bw / N;
-
-  // 한 장 만들기: kind = board(표지) | paper(종이), art = 앞면 내용
-  const makeLeaf = (kind, art, z) => {
-    const leaf = document.createElement('div');
-    leaf.className = 'bi-leaf';
-    leaf.style.transform = `translateZ(${z}px)`;
-    let parent = leaf; const strips = [];
-    for (let i = 0; i < N; i++){
-      const st = document.createElement('div');
-      st.className = 'bi-strip';
-      st.style.width = sw + 'px';
-      st.innerHTML = `<div class="bi-face bi-${kind}" style="background-position:${-i * sw + .5}px 0">${art ? `<div class="bi-art" style="left:${-i * sw + .5}px;width:${bw}px">${art}</div>` : ''}<div class="bi-lit"></div></div>`
-                   + `<div class="bi-back bi-${kind} b" style="background-position:${(i + 1) * sw - bw}px 0"><div class="bi-lit"></div></div>`;
-      parent.appendChild(st); parent = st;
-      strips.push({ el: st, f: (i + .5) / N, front: st.firstElementChild.lastElementChild, back: st.lastElementChild.lastElementChild });
-    }
-    // 멈춰 있을 때(넘기기 전/다 넘긴 뒤)는 띠 이음매가 안 보이게 한 장짜리로 그림
-    const flat = document.createElement('div');
-    flat.className = 'bi-strip';
-    flat.style.width = bw + 'px';
-    flat.innerHTML = `<div class="bi-face bi-${kind}" style="left:0;right:0">${art ? `<div class="bi-art" style="left:0;width:${bw}px">${art}</div>` : ''}</div><div class="bi-back bi-${kind} b" style="left:0;right:0"></div>`;
-    leaf.appendChild(flat);
-    stage.appendChild(leaf);
-    return { leaf, strips, flat };
-  };
-  const cover = { ...makeLeaf('board', `<div class="bi-cover-art"><span>GAME DESIGN</span><i></i><b>${esc(brand)}</b><i></i><span>PORTFOLIO</span></div>`, 3), start: 0, dur: 1900, lead: 1.06, lift: 5, z: 3, endZ: 1 };
-  const leaves = [
-    cover,
-    { ...makeLeaf('paper', `<div class="bi-title-art"><span>PORTFOLIO</span><b>${esc(brand)}</b></div>`, 2), start: 1050, dur: 1800, lead: 1.5, lift: 34, z: 2, endZ: 2 },
-    { ...makeLeaf('paper', '', 1), start: 1650, dur: 1700, lead: 1.42, lift: 28, z: 1, endZ: 3 }
-  ];
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const clamp = t => Math.max(0, Math.min(1, t));
-
-  const draw = (L, p) => {
-    const spine = -180 * ease(p);
-    const edge = -180 * ease(clamp(p * L.lead));
-    const bump = Math.sin(Math.PI * p) * L.lift; // 종이가 가운데서 불룩하게 휘는 정도
-    const ang = L.strips.map(s => Math.min(0, Math.max(-180, spine + (edge - spine) * Math.pow(s.f, 1.5) - bump * 4 * s.f * (1 - s.f))));
-    // 띠 사이 이음매의 각도로 명암을 이어 그려서, 계단처럼 보이지 않고 매끈하게 휘어 보이게 함
-    const joint = i => i <= 0 ? ang[0] : i >= ang.length ? ang[ang.length - 1] : (ang[i - 1] + ang[i]) / 2;
-    const dark = (a, back) => { const c = Math.cos(a * Math.PI / 180); return ((back ? .45 : .6) * (1 - Math.max(0, back ? -c : c)) ** 1.5).toFixed(3); };
-    const sheen = a => (Math.max(0, Math.sin(-a * Math.PI / 180)) ** 8 * .14).toFixed(3);
-    let prev = 0;
-    L.strips.forEach((s, i) => {
-      s.el.style.transform = `rotateY(${(ang[i] - prev).toFixed(3)}deg)`;
-      prev = ang[i];
-      const a0 = joint(i), a1 = joint(i + 1);
-      s.front.style.background = `linear-gradient(90deg,rgba(255,250,240,${sheen(a0)}),rgba(255,250,240,${sheen(a1)})),linear-gradient(90deg,rgba(30,16,6,${dark(a0)}),rgba(30,16,6,${dark(a1)}))`;
-      s.back.style.background = `linear-gradient(270deg,rgba(30,16,6,${dark(a0, 1)}),rgba(30,16,6,${dark(a1, 1)}))`;
-    });
-    const still = p <= 0 || p >= 1;
-    L.strips[0].el.style.display = still ? 'none' : '';
-    L.flat.style.display = still ? '' : 'none';
-    L.flat.style.transform = `rotateY(${p >= 1 ? -180 : 0}deg)`;
-    // 다 넘어간 장은 왼쪽 더미에서 순서가 뒤집히도록 깊이를 바꿈
-    L.leaf.style.transform = `translateZ(${p >= 1 ? L.endZ : L.z}px)`;
-  };
-  leaves.forEach(L => draw(L, 0));
-
-  let t0 = 0, raf = 0, finished = false, zoomed = false;
-  const HOLD = 500, END = Math.max(...leaves.map(L => L.start + L.dur));
-  const finish = () => {
-    if (finished) return; finished = true;
-    cancelAnimationFrame(raf);
-    try { sessionStorage.setItem(KEY, '1'); } catch (e){}
-    root.classList.add('zoom', 'out');
-    setTimeout(() => root.remove(), 800);
-  };
-  const frame = now => {
-    const t = now - t0 - HOLD;
-    leaves.forEach(L => draw(L, clamp((t - L.start) / L.dur)));
-    const cp = ease(clamp(t / cover.dur));
-    // 덮인 책은 오른쪽 반이 가운데 오도록 놓였다가, 표지가 열리면서 펼친 책이 가운데로 옴
-    book.style.transform = `translateX(${(-bw / 2 * (1 - cp)).toFixed(1)}px)`;
-    left.style.opacity = cp > .5 ? '1' : '0';
-    const turning = leaves.slice(1).reduce((m, L) => Math.max(m, Math.sin(Math.PI * clamp((t - L.start) / L.dur))), 0);
-    shade.style.opacity = String(Math.max(turning, Math.sin(Math.PI * clamp(t / cover.dur)) * .6) * .85);
-    if (t > END + 450){ finish(); return; }
-    raf = requestAnimationFrame(frame);
-  };
-  root.addEventListener('click', finish);
-  return {
-    open(){ if (finished || t0) return; t0 = -1; raf = requestAnimationFrame(now => { t0 = now; frame(now); }); }, // 화면에 처음 그려질 때부터 시간 계산 (백그라운드 탭에서 열어도 볼 때 처음부터 재생)
-    skip: finish
-  };
-}
 
 (async function init(){
-  const intro = bookIntro();
   try { const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); if (s && s.token) token = s.token; } catch (e){}
   let r = null;
   try { r = await api('data'); } catch (e){}
@@ -2030,7 +1924,6 @@ function bookIntro(){
     if (token) setSession(null, null);
   }
   render();
-  intro && intro.open();
   if (admin) offerLocalUpload();
 })();
 })();
