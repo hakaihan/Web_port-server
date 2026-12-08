@@ -958,7 +958,8 @@ const rowChips = (list, i, len) =>
   chip(`del-${ROW_KIND[list]}`, '삭제', `data-i="${i}"`, 'danger');
 const pad2 = n => String(n).padStart(2, '0');
 const plain = s => String(s || '').replace(/\[\[(.+?)\]\]/g, '$1');
-const pageHead = (no, title, side = '') => `<header class="ph rv"><div><span class="ph-no">${no}</span><h1 class="ph-title">${title}</h1></div>${side ? `<div class="ph-side">${side}</div>` : ''}</header>`;
+// 페이지 큰 제목(인적사항 등)은 왼쪽 목차가 알려주므로 화면에는 안 보이게 하고, 오른쪽 보조 정보(총 개수·통계)만 남김
+const pageHead = (no, title, side = '') => `<h1 class="sr-only">${title}</h1>${side ? `<header class="ph rv" style="margin-bottom:28px"><div class="ph-side">${side}</div></header>` : ''}`;
 const subHead = (ko, en, tools = '') => `<div class="sub"><h2>${ko}</h2>${en ? `<span class="en">${en}</span>` : ''}${tools ? `<span class="tools adm-row adm">${tools}</span>` : ''}</div>`;
 
 const featuredProject = () => D.projects.find(p => p.id === D.featuredId) || D.projects[0] || null;
