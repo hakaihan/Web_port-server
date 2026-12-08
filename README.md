@@ -3,7 +3,7 @@
 
 ## 구성
 ```
-index.html                    화면 전체 (디자인 · 관리자 모드)
+public/index.html             화면 전체 (디자인 · 관리자 모드)
 functions/api/[[path]].js     로그인 · 데이터 저장 서버 (Cloudflare Pages Functions)
 ```
 
@@ -13,11 +13,10 @@ functions/api/[[path]].js     로그인 · 데이터 저장 서버 (Cloudflare P
 - 디자인 · 기능 수정은 이 저장소의 파일을 고치면 Cloudflare Pages가 자동으로 다시 배포합니다.
 
 ## 배포
-- `main` 브랜치에 올리면 GitHub Actions(`.github/workflows/deploy.yml`)가 Cloudflare Pages 프로젝트 **`lee-donghyun`** (https://lee-donghyun.pages.dev) 에 자동 배포합니다.
-- 필요한 GitHub 시크릿: `CLOUDFLARE_API_TOKEN` (권한: 계정 → Cloudflare Pages → 편집)
-- 수동 배포: GitHub → Actions → *Deploy to Cloudflare Pages* → **Run workflow**
+- Cloudflare Pages 프로젝트 **`lee-donghyun`** (https://lee-donghyun.pages.dev) 이 이 저장소와 GitHub 연결돼 있어, `main`에 올리면 자동으로 다시 배포됩니다.
+- 빌드 설정: 프레임워크 없음 · 빌드 명령 없음 · 출력 디렉터리 `public` (사이트에는 `public` 안의 파일만 공개됨)
+- KV 바인딩(프로젝트 설정 → 바인딩): 변수 이름 `PORTFOLIO` → KV 네임스페이스 `PORTFOLIO`
 - 되돌리기: Cloudflare 대시보드 → Workers 및 Pages → lee-donghyun → 배포 목록에서 이전 배포의 **롤백**
-- KV 바인딩(프로젝트 설정): 변수 이름 `PORTFOLIO` → KV 네임스페이스 `PORTFOLIO`
 
 ## API
 | 요청 | 설명 |
